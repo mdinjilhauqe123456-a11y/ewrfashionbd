@@ -154,7 +154,12 @@ fun AddProductScreen(
   val selectedCategories = remember { mutableStateListOf<String>() }
 
   val webClientId = remember(context) {
-    runCatching { context.getString(R.string.default_web_client_id) }.getOrNull().orEmpty()
+    val generatedId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+    if (generatedId != 0) {
+      runCatching { context.getString(generatedId) }.getOrNull().orEmpty()
+    } else {
+      runCatching { context.getString(R.string.google_web_client_id) }.getOrNull().orEmpty()
+    }
   }
   val uploadingPhotoMsg = appString(R.string.product_uploading_photo)
   val publishingPostMsg = appString(R.string.product_publishing_post)

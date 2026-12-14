@@ -80,6 +80,7 @@
     <string name="cd_site_icon">Website icon</string>
 
     <!-- Product Studio (Blogger Post Creator) -->
+    <string name="google_web_client_id" translatable="false">35924821916-tn8d1s254062tmojkf7li7t2bvjtn7jf.apps.googleusercontent.com</string>
     <string name="product_add_action">Add Product</string>
     <string name="product_studio_title">Add Product to Store</string>
     <string name="product_connect_title">Connect Blogger Account</string>
