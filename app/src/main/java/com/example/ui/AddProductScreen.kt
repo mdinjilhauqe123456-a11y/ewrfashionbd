@@ -1,6 +1,8 @@
 package com.example.ui
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -44,6 +46,7 @@ import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.CloudUpload
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material.icons.rounded.Storefront
@@ -170,6 +173,7 @@ fun AddProductScreen(
   val noBlogFoundMsg = appString(R.string.product_no_blog_found)
   val authCancelledMsg = appString(R.string.product_auth_cancelled)
   val authFailedTemplate = appString(R.string.product_auth_failed, "%1\$s")
+  val copiedToastMsg = appString(R.string.product_copied_toast)
 
   BackHandler(enabled = !isSubmitting) {
     onBack()
@@ -333,6 +337,24 @@ fun AddProductScreen(
     }
   }
 
+  fun copyFormattedAndOpenBlogger() {
+    val htmlContent =
+      bloggerRepo.buildProductHtml(
+        title = titleInput,
+        price = priceInput,
+        oldPrice = oldPriceInput,
+        sku = skuInput,
+        description = descriptionInput,
+        imageUrl = imageUrlInput.trim(),
+      )
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    clipboard?.setPrimaryClip(
+      ClipData.newPlainText(titleInput.ifBlank { "EWR Product" }, htmlContent)
+    )
+    Toast.makeText(context, copiedToastMsg, Toast.LENGTH_LONG).show()
+    openBloggerWebEditor()
+  }
+
   fun submitProduct() {
     errorMessage = null
     if (titleInput.isBlank()) {
@@ -476,6 +498,7 @@ fun AddProductScreen(
           onToggleBlogPicker = { showBlogPicker = it },
           onSelectBlog = onSelectBlog,
           onConnect = ::startGoogleBloggerAuth,
+          onCopyAndOpenBlogger = ::copyFormattedAndOpenBlogger,
           onDisconnect = {
             scope.launch {
               withContext(NonCancellable) {
@@ -914,16 +937,16 @@ fun AddProductScreen(
                 }
               }
               OutlinedButton(
-                onClick = ::openBloggerWebEditor,
-                modifier = Modifier.minimumInteractiveComponentSize(),
+                onClick = ::copyFormattedAndOpenBlogger,
+                modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
               ) {
                 Icon(
-                  imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                  imageVector = Icons.Rounded.ContentCopy,
                   contentDescription = null,
                   modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.width(6.dp))
-                Text(appString(R.string.product_open_blogger_web))
+                Text(appString(R.string.product_copy_open_blogger))
               }
             }
           }
@@ -986,6 +1009,26 @@ fun AddProductScreen(
           }
         }
 
+        OutlinedButton(
+          onClick = ::copyFormattedAndOpenBlogger,
+          enabled = !isSubmitting,
+          shape = RoundedCornerShape(16.dp),
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .height(50.dp)
+              .minimumInteractiveComponentSize()
+              .testTag("copy_open_blogger_button"),
+        ) {
+          Icon(
+            imageVector = Icons.Rounded.ContentCopy,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+          )
+          Spacer(Modifier.width(8.dp))
+          Text(appString(R.string.product_copy_open_blogger))
+        }
+
         Spacer(Modifier.height(20.dp))
       }
     }
@@ -1004,6 +1047,7 @@ private fun BloggerConnectionCard(
   onToggleBlogPicker: (Boolean) -> Unit,
   onSelectBlog: (BloggerBlog) -> Unit,
   onConnect: () -> Unit,
+  onCopyAndOpenBlogger: () -> Unit,
   onDisconnect: () -> Unit,
 ) {
   ElevatedCard(
@@ -1140,12 +1184,28 @@ private fun BloggerConnectionCard(
           color = MaterialTheme.colorScheme.errorContainer,
           modifier = Modifier.fillMaxWidth(),
         ) {
-          Text(
-            text = authError,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-          )
+          Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              text = authError,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            OutlinedButton(
+              onClick = onCopyAndOpenBlogger,
+              modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.ContentCopy,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+              )
+              Spacer(Modifier.width(6.dp))
+              Text(appString(R.string.product_copy_open_blogger))
+            }
+          }
         }
       }
     }

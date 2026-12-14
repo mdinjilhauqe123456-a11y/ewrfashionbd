@@ -234,7 +234,7 @@ class BloggerRepository {
       }
     }
 
-  private fun buildProductHtml(
+  fun buildProductHtml(
     title: String,
     price: String,
     oldPrice: String,

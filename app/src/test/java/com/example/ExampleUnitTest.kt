@@ -32,5 +32,42 @@ class ExampleUnitTest {
     assertTrue(UrlUtils.isValidWebUrl(siteUrl))
     assertTrue(UrlUtils.isSecureHttps(siteUrl))
     assertEquals("ewrfashionbd.blogspot.com", UrlUtils.extractHost(siteUrl))
+    assertFalse(UrlUtils.isExternalMessagingUrl(siteUrl))
+  }
+
+  @Test
+  fun externalMessagingDetection_handlesWhatsAppMessengerAndInternalSchemes() {
+    assertTrue(UrlUtils.isExternalMessagingUrl("https://wa.me/8801700000000?text=Order"))
+    assertTrue(UrlUtils.isExternalMessagingUrl("https://api.whatsapp.com/send?phone=8801700000000&text=Hi"))
+    assertTrue(UrlUtils.isExternalMessagingUrl("whatsapp://send?phone=8801700000000"))
+    assertTrue(UrlUtils.isExternalMessagingUrl("https://m.me/ewrfashionbd"))
+    assertTrue(UrlUtils.isExternalMessagingUrl("https://www.messenger.com/t/123456"))
+    assertTrue(UrlUtils.isExternalMessagingUrl("fb-messenger://user/123456"))
+    assertTrue(UrlUtils.isExternalMessagingUrl("tel:+8801700000000"))
+
+    assertFalse(UrlUtils.isExternalMessagingUrl("https://ewrfashionbd.blogspot.com/2026/01/hoodie.html"))
+    assertFalse(UrlUtils.isExternalMessagingUrl("about:blank"))
+    assertFalse(UrlUtils.isExternalMessagingUrl("javascript:void(0)"))
+  }
+
+  @Test
+  fun whatsAppDeepLinkBuilder_preservesPhoneAndPrefilledOrderText() {
+    assertEquals(
+      "whatsapp://send?phone=8801712345678&text=Order%3A%20Hoodie%0APrice%3A%20850",
+      UrlUtils.buildWhatsAppDeepLinkUrl(
+        "https://wa.me/+8801712345678?text=Order%3A%20Hoodie%0APrice%3A%20850"
+      ),
+    )
+    assertEquals(
+      "whatsapp://send?phone=8801712345678&text=Confirm",
+      UrlUtils.buildWhatsAppDeepLinkUrl(
+        "https://api.whatsapp.com/send?phone=8801712345678&text=Confirm"
+      ),
+    )
+    assertEquals(
+      "whatsapp://send?phone=8801712345678",
+      UrlUtils.buildWhatsAppDeepLinkUrl("https://wa.me/8801712345678"),
+    )
+    assertEquals(null, UrlUtils.buildWhatsAppDeepLinkUrl("https://m.me/ewrfashionbd"))
   }
 }

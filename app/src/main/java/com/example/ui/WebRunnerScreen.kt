@@ -8,6 +8,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Environment
+import android.os.Message
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -400,7 +401,8 @@ fun WebRunnerScreen(
                 allowContentAccess = true
                 mediaPlaybackRequiresUserGesture = false
                 mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-                setSupportMultipleWindows(false)
+                javaScriptCanOpenWindowsAutomatically = true
+                setSupportMultipleWindows(true)
                 if (preferences.desktopMode) {
                   userAgentString = DESKTOP_USER_AGENT
                 }
@@ -446,38 +448,12 @@ fun WebRunnerScreen(
                     request: WebResourceRequest?,
                   ): Boolean {
                     val uri = request?.url ?: return false
-                    val scheme = uri.scheme?.lowercase() ?: return false
-                    if (scheme == "http" || scheme == "https") {
-                      return false
-                    }
-                    if (scheme == "intent") {
-                      return runCatching {
-                        val intent = Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
-                        val canResolve =
-                          intent.resolveActivity(ctx.packageManager) != null
-                        if (canResolve) {
-                          ctx.startActivity(intent)
-                        } else {
-                          val fallback = intent.getStringExtra("browser_fallback_url")
-                          if (!fallback.isNullOrBlank()) {
-                            view?.loadUrl(fallback)
-                          } else {
-                            Toast.makeText(ctx, externalAppErrorMsg, Toast.LENGTH_SHORT).show()
-                          }
-                        }
-                        true
-                      }.getOrElse {
-                        Toast.makeText(ctx, externalAppErrorMsg, Toast.LENGTH_SHORT).show()
-                        true
-                      }
-                    }
-                    return runCatching {
-                      ctx.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                      true
-                    }.getOrElse {
-                      Toast.makeText(ctx, externalAppErrorMsg, Toast.LENGTH_SHORT).show()
-                      true
-                    }
+                    return handleExternalOrMessagingUri(
+                      context = ctx,
+                      webView = view,
+                      uri = uri,
+                      externalAppErrorMsg = externalAppErrorMsg,
+                    )
                   }
 
                   override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
@@ -573,6 +549,82 @@ fun WebRunnerScreen(
                     customViewCallback?.onCustomViewHidden()
                     customVideoView = null
                     customViewCallback = null
+                  }
+
+                  override fun onCreateWindow(
+                    view: WebView?,
+                    isDialog: Boolean,
+                    isUserGesture: Boolean,
+                    resultMsg: Message?,
+                  ): Boolean {
+                    val hitExtra = view?.hitTestResult?.extra
+                    if (!hitExtra.isNullOrBlank()) {
+                      val hitUri = runCatching { Uri.parse(hitExtra) }.getOrNull()
+                      if (hitUri != null && UrlUtils.isExternalMessagingUrl(hitExtra)) {
+                        handleExternalOrMessagingUri(
+                          context = ctx,
+                          webView = view,
+                          uri = hitUri,
+                          externalAppErrorMsg = externalAppErrorMsg,
+                        )
+                        return false
+                      }
+                    }
+
+                    val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
+                    val popupWebView = WebView(ctx).apply {
+                      var handled = false
+                      webViewClient =
+                        object : WebViewClient() {
+                          override fun shouldOverrideUrlLoading(
+                            popup: WebView?,
+                            request: WebResourceRequest?,
+                          ): Boolean {
+                            val targetUri = request?.url ?: return false
+                            if (!handled) {
+                              handled = true
+                              val intercepted =
+                                handleExternalOrMessagingUri(
+                                  context = ctx,
+                                  webView = view,
+                                  uri = targetUri,
+                                  externalAppErrorMsg = externalAppErrorMsg,
+                                )
+                              if (!intercepted) {
+                                view?.loadUrl(targetUri.toString())
+                              }
+                              popup?.destroy()
+                            }
+                            return true
+                          }
+
+                          override fun onPageStarted(
+                            popup: WebView?,
+                            url: String?,
+                            favicon: Bitmap?,
+                          ) {
+                            if (!handled && !url.isNullOrBlank()) {
+                              handled = true
+                              val targetUri = Uri.parse(url)
+                              val intercepted =
+                                handleExternalOrMessagingUri(
+                                  context = ctx,
+                                  webView = view,
+                                  uri = targetUri,
+                                  externalAppErrorMsg = externalAppErrorMsg,
+                                )
+                              if (!intercepted) {
+                                view?.loadUrl(url)
+                              }
+                              popup?.stopLoading()
+                              popup?.destroy()
+                            }
+                          }
+                        }
+                    }
+                    transport.webView = popupWebView
+                    resultMsg.sendToTarget()
+                    return true
                   }
                 }
 
@@ -1206,5 +1258,65 @@ private fun WebErrorOverlay(
         }
       }
     }
+  }
+}
+
+private fun handleExternalOrMessagingUri(
+  context: Context,
+  webView: WebView?,
+  uri: Uri,
+  externalAppErrorMsg: String,
+): Boolean {
+  val rawUrl = uri.toString()
+  val scheme = uri.scheme?.lowercase() ?: return false
+  if (scheme == "about" || scheme == "data" || scheme == "blob" || scheme == "javascript" || scheme == "file") {
+    return false
+  }
+
+  if (scheme == "intent") {
+    return runCatching {
+      val intent = Intent.parseUri(rawUrl, Intent.URI_INTENT_SCHEME)
+      val launched = runCatching { context.startActivity(intent) }.isSuccess
+      if (!launched) {
+        val fallback = intent.getStringExtra("browser_fallback_url")
+        if (!fallback.isNullOrBlank()) {
+          val fallbackUri = Uri.parse(fallback)
+          if (UrlUtils.isExternalMessagingUrl(fallback)) {
+            handleExternalOrMessagingUri(context, webView, fallbackUri, externalAppErrorMsg)
+          } else {
+            webView?.loadUrl(fallback)
+          }
+        } else {
+          Toast.makeText(context, externalAppErrorMsg, Toast.LENGTH_SHORT).show()
+        }
+      }
+      true
+    }.getOrElse {
+      Toast.makeText(context, externalAppErrorMsg, Toast.LENGTH_SHORT).show()
+      true
+    }
+  }
+
+  if (!UrlUtils.isExternalMessagingUrl(rawUrl)) {
+    return false
+  }
+
+  val whatsAppDeepLink = UrlUtils.buildWhatsAppDeepLinkUrl(rawUrl)
+  if (!whatsAppDeepLink.isNullOrBlank()) {
+    val openedDirect =
+      runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(whatsAppDeepLink)))
+      }.isSuccess
+    if (openedDirect) {
+      return true
+    }
+  }
+
+  return runCatching {
+    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+    true
+  }.getOrElse {
+    Toast.makeText(context, externalAppErrorMsg, Toast.LENGTH_SHORT).show()
+    true
   }
 }
