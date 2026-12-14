@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -86,8 +87,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.BloggerBlog
@@ -96,11 +100,16 @@ import com.example.data.PublishedPostResult
 import com.example.ui.theme.SecureGreen
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val SCOPE_BLOGGER = "https://www.googleapis.com/auth/blogger"
 private const val SCOPE_DRIVE_FILE = "https://www.googleapis.com/auth/drive.file"
@@ -129,6 +138,7 @@ fun AddProductScreen(
   var isAuthorizing by remember { mutableStateOf(false) }
   var isSubmitting by remember { mutableStateOf(false) }
   var statusMessage by remember { mutableStateOf<String?>(null) }
+  var authError by remember { mutableStateOf<String?>(null) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
 
   var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
@@ -143,7 +153,9 @@ fun AddProductScreen(
   var showBlogPicker by remember { mutableStateOf(false) }
   val selectedCategories = remember { mutableStateListOf<String>() }
 
-  val webClientId = context.getString(R.string.google_web_client_id)
+  val webClientId = remember(context) {
+    runCatching { context.getString(R.string.default_web_client_id) }.getOrNull().orEmpty()
+  }
   val uploadingPhotoMsg = appString(R.string.product_uploading_photo)
   val publishingPostMsg = appString(R.string.product_publishing_post)
   val publishSuccessMsg = appString(R.string.product_publish_success)
@@ -151,26 +163,32 @@ fun AddProductScreen(
   val titleRequiredMsg = appString(R.string.product_error_title_required)
   val connectFirstMsg = appString(R.string.product_error_connect_first)
   val noBlogFoundMsg = appString(R.string.product_no_blog_found)
+  val authCancelledMsg = appString(R.string.product_auth_cancelled)
+  val authFailedTemplate = appString(R.string.product_auth_failed, "%1\$s")
 
   BackHandler(enabled = !isSubmitting) {
     onBack()
   }
 
+  fun formatAuthFailure(detail: String): String =
+    String.format(authFailedTemplate, detail.ifBlank { "Error" })
+
   fun completeWithToken(email: String?, token: String) {
     scope.launch {
       isAuthorizing = true
+      authError = null
       errorMessage = null
       val result = bloggerRepo.fetchUserBlogs(token)
       isAuthorizing = false
       result.fold(
         onSuccess = { fetchedBlogs ->
           if (fetchedBlogs.isEmpty()) {
-            errorMessage = noBlogFoundMsg
+            authError = noBlogFoundMsg
           }
           onAuthSuccess(email, token, fetchedBlogs)
         },
         onFailure = { err ->
-          errorMessage = err.localizedMessage ?: "Failed to load blogs"
+          authError = formatAuthFailure(err.localizedMessage ?: "Blogger error")
         },
       )
     }
@@ -182,73 +200,113 @@ fun AddProductScreen(
     rememberLauncherForActivityResult(
       contract = ActivityResultContracts.StartIntentSenderForResult()
     ) { activityResult ->
-      runCatching {
+      val resultData = activityResult.data
+      if (activityResult.resultCode != Activity.RESULT_OK && resultData == null) {
+        Log.w("Auth", "Authorization consent cancelled (resultCode=${activityResult.resultCode})")
+        isAuthorizing = false
+        authError = authCancelledMsg
+        return@rememberLauncherForActivityResult
+      }
+      try {
         val result =
           Identity.getAuthorizationClient(context)
-            .getAuthorizationResultFromIntent(activityResult.data)
+            .getAuthorizationResultFromIntent(resultData)
         val token = result.accessToken
         if (!token.isNullOrBlank()) {
           completeWithToken(pendingEmail, token)
         } else {
           isAuthorizing = false
-          errorMessage = "Authorization returned no access token"
+          authError = formatAuthFailure("No access token")
         }
-      }.onFailure { err ->
+      } catch (e: ApiException) {
+        Log.w("Auth", "Authorization intent failed: status=${e.statusCode}", e)
         isAuthorizing = false
-        errorMessage = err.localizedMessage ?: "Google authorization cancelled"
+        authError =
+          if (e.statusCode == 16) authCancelledMsg
+          else formatAuthFailure("Code ${e.statusCode}")
+      } catch (e: Exception) {
+        Log.w("Auth", "Authorization resolution failed", e)
+        isAuthorizing = false
+        authError = formatAuthFailure(e.localizedMessage ?: "Unknown")
       }
     }
 
+  fun launchAuthorizationClient(activity: Activity) {
+    val authRequest =
+      AuthorizationRequest.builder()
+        .setRequestedScopes(listOf(Scope(SCOPE_BLOGGER), Scope(SCOPE_DRIVE_FILE)))
+        .build()
+
+    Identity.getAuthorizationClient(activity)
+      .authorize(authRequest)
+      .addOnSuccessListener { authResult ->
+        if (authResult.hasResolution()) {
+          val intentSender = authResult.pendingIntent?.intentSender
+          if (intentSender != null) {
+            authResolutionLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
+          } else {
+            isAuthorizing = false
+            authError = formatAuthFailure("Missing authorization prompt")
+          }
+        } else {
+          val token = authResult.accessToken
+          if (!token.isNullOrBlank()) {
+            completeWithToken(pendingEmail, token)
+          } else {
+            isAuthorizing = false
+            authError = formatAuthFailure("No access token")
+          }
+        }
+      }
+      .addOnFailureListener { err ->
+        val codeInfo =
+          if (err is ApiException) "Code ${err.statusCode}"
+          else err.localizedMessage ?: "Unavailable"
+        Log.w("Auth", "AuthorizationClient.authorize failed: $codeInfo", err)
+        isAuthorizing = false
+        authError = formatAuthFailure(codeInfo)
+      }
+  }
+
   fun startGoogleBloggerAuth() {
-    val activity = context.findActivity() ?: return
+    val activity = context.findActivity() ?: run {
+      authError = formatAuthFailure("No Activity")
+      return
+    }
+    if (webClientId.isBlank()) {
+      authError = formatAuthFailure("Missing OAuth Client ID")
+      return
+    }
     isAuthorizing = true
+    authError = null
     errorMessage = null
 
     scope.launch {
-      // Optional Credential Manager sign-in first so we know user's email & default account
-      runCatching {
+      var shouldContinueToAuthClient = true
+      try {
         val credentialManager = CredentialManager.create(context)
-        val googleIdOption =
-          GetSignInWithGoogleOption.Builder(webClientId).build()
-        val request =
-          GetCredentialRequest.Builder()
-            .addCredentialOption(googleIdOption)
-            .build()
+        val googleIdOption = GetSignInWithGoogleOption.Builder(webClientId).build()
+        val request = GetCredentialRequest.Builder().addCredentialOption(googleIdOption).build()
         val response = credentialManager.getCredential(activity, request)
-        val credential = GoogleIdTokenCredential.createFrom(response.credential.data)
-        pendingEmail = credential.id
+        val cred = response.credential
+        if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+          val googleCred = GoogleIdTokenCredential.createFrom(cred.data)
+          pendingEmail = googleCred.id
+        }
+      } catch (e: GetCredentialCancellationException) {
+        Log.w("Auth", "Google Sign-In cancelled or dismissed: ${e.message}", e)
+        isAuthorizing = false
+        authError = authCancelledMsg
+        shouldContinueToAuthClient = false
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Log.w("Auth", "CredentialManager step skipped, falling back to AuthorizationClient: ${e.message}", e)
       }
 
-      val authRequest =
-        AuthorizationRequest.builder()
-          .setRequestedScopes(listOf(Scope(SCOPE_BLOGGER), Scope(SCOPE_DRIVE_FILE)))
-          .build()
-
-      Identity.getAuthorizationClient(activity)
-        .authorize(authRequest)
-        .addOnSuccessListener { authResult ->
-          if (authResult.hasResolution()) {
-            val intentSender = authResult.pendingIntent?.intentSender
-            if (intentSender != null) {
-              authResolutionLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
-            } else {
-              isAuthorizing = false
-              errorMessage = "Missing authorization prompt"
-            }
-          } else {
-            val token = authResult.accessToken
-            if (!token.isNullOrBlank()) {
-              completeWithToken(pendingEmail, token)
-            } else {
-              isAuthorizing = false
-              errorMessage = "No access token received"
-            }
-          }
-        }
-        .addOnFailureListener { err ->
-          isAuthorizing = false
-          errorMessage = err.localizedMessage ?: "Google authorization unavailable on this device"
-        }
+      if (shouldContinueToAuthClient) {
+        launchAuthorizationClient(activity)
+      }
     }
   }
 
@@ -406,13 +464,25 @@ fun AddProductScreen(
           connectedEmail = connectedEmail,
           isConnected = !accessToken.isNullOrBlank(),
           isAuthorizing = isAuthorizing,
+          authError = authError,
           blogs = blogs,
           selectedBlog = selectedBlog,
           showBlogPicker = showBlogPicker,
           onToggleBlogPicker = { showBlogPicker = it },
           onSelectBlog = onSelectBlog,
           onConnect = ::startGoogleBloggerAuth,
-          onDisconnect = onDisconnectAuth,
+          onDisconnect = {
+            scope.launch {
+              withContext(NonCancellable) {
+                runCatching {
+                  CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
+                }
+              }
+              pendingEmail = null
+              authError = null
+              onDisconnectAuth()
+            }
+          },
         )
 
         // 2. Product Image Card
@@ -828,6 +898,16 @@ fun AddProductScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onErrorContainer,
               )
+              if (accessToken.isNullOrBlank()) {
+                Button(
+                  onClick = ::startGoogleBloggerAuth,
+                  enabled = !isAuthorizing,
+                  shape = RoundedCornerShape(12.dp),
+                  modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
+                ) {
+                  Text(appString(R.string.product_connect_button))
+                }
+              }
               OutlinedButton(
                 onClick = ::openBloggerWebEditor,
                 modifier = Modifier.minimumInteractiveComponentSize(),
@@ -912,6 +992,7 @@ private fun BloggerConnectionCard(
   connectedEmail: String?,
   isConnected: Boolean,
   isAuthorizing: Boolean,
+  authError: String?,
   blogs: List<BloggerBlog>,
   selectedBlog: BloggerBlog?,
   showBlogPicker: Boolean,
@@ -1047,11 +1128,26 @@ private fun BloggerConnectionCard(
           }
         }
       }
+
+      if (!authError.isNullOrBlank()) {
+        Surface(
+          shape = RoundedCornerShape(12.dp),
+          color = MaterialTheme.colorScheme.errorContainer,
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Text(
+            text = authError,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+          )
+        }
+      }
     }
   }
 }
 
-private tailrec fun Context.findActivity(): Activity? =
+private tailrec fun Context?.findActivity(): Activity? =
   when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()

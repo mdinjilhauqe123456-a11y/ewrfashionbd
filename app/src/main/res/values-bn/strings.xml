@@ -116,5 +116,7 @@
     <string name="product_draft_success">প্রোডাক্ট ড্রাফট হিসেবে সেভ হয়েছে!</string>
     <string name="product_error_title_required">অনুগ্রহ করে প্রোডাক্টের নাম লিখুন</string>
     <string name="product_error_connect_first">প্রথমে আপনার ব্লগার Google অ্যাকাউন্ট সংযুক্ত করুন</string>
+    <string name="product_auth_cancelled">সাইন-ইন বাতিল হয়েছে। Blogger যুক্ত করতে আপনার Google অ্যাকাউন্ট নির্বাচন করুন।</string>
+    <string name="product_auth_failed">Google সংযোগ ব্যর্থ হয়েছে (%1$s)। আবার চেষ্টা করুন অথবা সরাসরি Blogger এডিটর খুলুন।</string>
     <string name="product_open_blogger_web">সরাসরি Blogger এডিটর খুলুন</string>
 </resources>
