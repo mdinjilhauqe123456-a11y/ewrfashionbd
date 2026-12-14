@@ -1,0 +1,121 @@
+<resources>
+    <string name="app_name">EWR</string>
+
+    <!-- Hero & Setup -->
+    <string name="hub_hero_badge">Web-to-App Workspace</string>
+    <string name="hub_hero_title">Run Your Website Like a Native App</string>
+    <string name="hub_hero_subtitle">Enter any website link below to launch it in a fast, edge-to-edge mobile experience.</string>
+    <string name="hub_url_label">Website URL</string>
+    <string name="hub_url_placeholder">https://yourwebsite.com</string>
+    <string name="hub_site_name_label">App / Site Name (Optional)</string>
+    <string name="hub_site_name_placeholder">My Business Site</string>
+    <string name="hub_paste_button">Paste</string>
+    <string name="hub_launch_button">Launch Website</string>
+    <string name="hub_save_and_launch">Save &amp; Launch</string>
+    <string name="hub_saved_sites_title">Saved Websites</string>
+    <string name="hub_saved_sites_empty_title">No saved websites yet</string>
+    <string name="hub_saved_sites_empty_subtitle">Add your website URL above to save it for one-tap access and auto-launch.</string>
+    <string name="hub_home_badge">Auto-Launch</string>
+    <string name="hub_set_home_action">Set as Home</string>
+    <string name="hub_unset_home_action">Unset Home</string>
+    <string name="hub_edit_site_action">Edit</string>
+    <string name="hub_delete_site_action">Delete</string>
+    <string name="hub_settings_button">Settings</string>
+    <string name="hub_error_empty_url">Please enter a website URL</string>
+    <string name="hub_error_invalid_url">Please enter a valid domain or URL (e.g. example.com)</string>
+    <string name="hub_edit_dialog_title">Edit Website</string>
+    <string name="hub_save_changes">Save</string>
+    <string name="hub_cancel">Cancel</string>
+
+    <!-- Web Runner Controls -->
+    <string name="runner_back">Back</string>
+    <string name="runner_forward">Forward</string>
+    <string name="runner_reload">Reload</string>
+    <string name="runner_stop">Stop</string>
+    <string name="runner_more_options">More Options</string>
+    <string name="runner_switch_site">My Websites</string>
+    <string name="runner_share_link">Share Link</string>
+    <string name="runner_open_external">Open in Browser</string>
+    <string name="runner_desktop_mode">Desktop View</string>
+    <string name="runner_fullscreen_mode">Fullscreen App Mode</string>
+    <string name="runner_exit_fullscreen">Show Top Bar</string>
+    <string name="runner_bookmark_site">Save This Site</string>
+    <string name="runner_site_saved_toast">Website saved to your list</string>
+    <string name="runner_press_back_again">Press back again to exit</string>
+    <string name="runner_download_started">Download started: %1$s</string>
+    <string name="runner_download_failed">Could not start download</string>
+    <string name="runner_external_app_error">No app found to open this link</string>
+    <string name="runner_quick_menu">Quick Controls</string>
+    <string name="runner_ssl_secure">Secure HTTPS connection</string>
+    <string name="runner_ssl_insecure">Unencrypted HTTP connection</string>
+
+    <!-- Web Error State -->
+    <string name="error_page_title">Could Not Load Website</string>
+    <string name="error_page_subtitle">Check your internet connection or verify that the website address is correct.</string>
+    <string name="error_page_retry">Try Again</string>
+    <string name="error_page_change_url">Change Website</string>
+
+    <!-- Settings -->
+    <string name="settings_title">App Settings</string>
+    <string name="settings_language_title">App Language</string>
+    <string name="settings_language_bn">বাংলা</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_auto_launch_title">Auto-launch Home Website</string>
+    <string name="settings_auto_launch_desc">Open your primary website immediately on app startup</string>
+    <string name="settings_fullscreen_title">Fullscreen App Mode</string>
+    <string name="settings_fullscreen_desc">Hide top bar for an immersive app experience with a floating menu</string>
+    <string name="settings_desktop_title">Desktop Site Mode</string>
+    <string name="settings_desktop_desc">Request desktop layout instead of mobile version</string>
+    <string name="settings_js_title">Enable JavaScript</string>
+    <string name="settings_js_desc">Required for modern interactive websites and web apps</string>
+    <string name="settings_ptr_title">Pull to Refresh</string>
+    <string name="settings_ptr_desc">Swipe down from the top of the page to reload</string>
+    <string name="settings_clear_cache_title">Clear Cache &amp; Cookies</string>
+    <string name="settings_clear_cache_desc">Reset stored website data and login sessions</string>
+    <string name="settings_clear_cache_done">Cache and cookies cleared</string>
+    <string name="settings_close">Done</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_hero_banner">Modern floating web portal illustration</string>
+    <string name="cd_site_icon">Website icon</string>
+
+    <!-- Product Studio (Blogger Post Creator) -->
+    <string name="google_web_client_id" translatable="false">35924821916-tn8d1s254062tmojkf7li7t2bvjtn7jf.apps.googleusercontent.com</string>
+    <string name="product_add_action">Add Product</string>
+    <string name="product_studio_title">Add Product to Store</string>
+    <string name="product_connect_title">Connect Blogger Account</string>
+    <string name="product_connect_subtitle">Sign in with your Google account that owns ewrfashionbd.blogspot.com to publish products directly.</string>
+    <string name="product_connect_button">Connect Google &amp; Blogger</string>
+    <string name="product_connected_badge">Connected</string>
+    <string name="product_disconnect_button">Switch</string>
+    <string name="product_blog_label">Target Blog</string>
+    <string name="product_no_blog_found">No Blogger site found for this Google account.</string>
+    <string name="product_pick_photo">Pick Photo from Gallery</string>
+    <string name="product_change_photo">Change Photo</string>
+    <string name="product_photo_url_label">Or Paste Image URL (Optional)</string>
+    <string name="product_title_label">Product Name</string>
+    <string name="product_title_placeholder">Stylish Cotton Varsity Jacket</string>
+    <string name="product_price_label">Price (৳)</string>
+    <string name="product_old_price_label">Regular Price (৳)</string>
+    <string name="product_sku_label">SKU / Code (Optional)</string>
+    <string name="product_category_label">Categories / Labels (Multi-select)</string>
+    <string name="product_home_categories_label">Home Page Categories</string>
+    <string name="product_slide_categories_label">Slide Categories</string>
+    <string name="product_other_categories_label">More Store Labels</string>
+    <string name="product_custom_label_hint">Add New Category (comma separated)</string>
+    <string name="product_add_tag_button">Add</string>
+    <string name="product_selected_labels_preview">Selected: %1$s</string>
+    <string name="product_refresh_categories">Sync categories from store</string>
+    <string name="product_desc_label">Product Description</string>
+    <string name="product_desc_placeholder">Fabric, sizes (M, L, XL), colors, and delivery details...</string>
+    <string name="product_draft_toggle">Save as Draft instead of Publishing</string>
+    <string name="product_publish_button">Publish Product</string>
+    <string name="product_save_draft_button">Save Draft</string>
+    <string name="product_uploading_photo">Uploading product photo to Drive...</string>
+    <string name="product_publishing_post">Publishing product to Blogger...</string>
+    <string name="product_publish_success">Product published to your store!</string>
+    <string name="product_draft_success">Product saved as draft!</string>
+    <string name="product_error_title_required">Please enter a product name</string>
+    <string name="product_error_connect_first">Please connect your Blogger Google account first</string>
+    <string name="product_open_blogger_web">Open Blogger Web Editor</string>
+</resources>

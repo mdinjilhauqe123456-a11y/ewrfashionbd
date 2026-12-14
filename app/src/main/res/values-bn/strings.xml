@@ -1,0 +1,120 @@
+<resources>
+    <string name="app_name">EWR</string>
+
+    <!-- Hero & Setup -->
+    <string name="hub_hero_badge">ওয়েব-টু-অ্যাপ ওয়ার্কস্পেস</string>
+    <string name="hub_hero_title">আপনার ওয়েবসাইট চালান অ্যাপের মতো</string>
+    <string name="hub_hero_subtitle">নিচে আপনার ওয়েবসাইটের ঠিকানা দিন এবং দ্রুত ও ফুলস্ক্রিন অভিজ্ঞতায় সাইটটি ব্যবহার করুন।</string>
+    <string name="hub_url_label">ওয়েবসাইটের লিংক (URL)</string>
+    <string name="hub_url_placeholder">https://yourwebsite.com</string>
+    <string name="hub_site_name_label">অ্যাপ / সাইটের নাম (ঐচ্ছিক)</string>
+    <string name="hub_site_name_placeholder">আমার ওয়েবসাইট</string>
+    <string name="hub_paste_button">পেস্ট</string>
+    <string name="hub_launch_button">ওয়েবসাইট চালু করুন</string>
+    <string name="hub_save_and_launch">সেভ ও চালু করুন</string>
+    <string name="hub_saved_sites_title">সংরক্ষিত ওয়েবসাইটসমূহ</string>
+    <string name="hub_saved_sites_empty_title">এখনও কোনো ওয়েবসাইট সেভ করা হয়নি</string>
+    <string name="hub_saved_sites_empty_subtitle">এক ক্লিকে চালু করতে ও অটো-লঞ্চ সেট করতে উপরে আপনার ওয়েবসাইটের লিংক যোগ করুন।</string>
+    <string name="hub_home_badge">প্রধান সাইট</string>
+    <string name="hub_set_home_action">প্রধান সাইট করুন</string>
+    <string name="hub_unset_home_action">প্রধান সাইট সরান</string>
+    <string name="hub_edit_site_action">সম্পাদনা</string>
+    <string name="hub_delete_site_action">মুছুন</string>
+    <string name="hub_settings_button">সেটিংস</string>
+    <string name="hub_error_empty_url">অনুগ্রহ করে ওয়েবসাইটের লিংক লিখুন</string>
+    <string name="hub_error_invalid_url">সঠিক ডোমেইন বা লিংক লিখুন (যেমন: example.com)</string>
+    <string name="hub_edit_dialog_title">ওয়েবসাইট সম্পাদনা</string>
+    <string name="hub_save_changes">সংরক্ষণ</string>
+    <string name="hub_cancel">বাতিল</string>
+
+    <!-- Web Runner Controls -->
+    <string name="runner_back">পেছনে</string>
+    <string name="runner_forward">সামনে</string>
+    <string name="runner_reload">রিফ্রেশ</string>
+    <string name="runner_stop">থামুন</string>
+    <string name="runner_more_options">আরও অপশন</string>
+    <string name="runner_switch_site">আমার সাইটসমূহ</string>
+    <string name="runner_share_link">লিংক শেয়ার করুন</string>
+    <string name="runner_open_external">ব্রাউজারে খুলুন</string>
+    <string name="runner_desktop_mode">ডেস্কটপ মোড</string>
+    <string name="runner_fullscreen_mode">ফুলস্ক্রিন অ্যাপ মোড</string>
+    <string name="runner_exit_fullscreen">টপ বার দেখান</string>
+    <string name="runner_bookmark_site">সাইট সেভ করুন</string>
+    <string name="runner_site_saved_toast">ওয়েবসাইট তালিকায় সংরক্ষিত হয়েছে</string>
+    <string name="runner_press_back_again">অ্যাপ থেকে বের হতে আবার ব্যাক চাপুন</string>
+    <string name="runner_download_started">ডাউনলোড শুরু হয়েছে: %1$s</string>
+    <string name="runner_download_failed">ডাউনলোড শুরু করা যায়নি</string>
+    <string name="runner_external_app_error">এই লিংক খোলার মতো কোনো অ্যাপ পাওয়া যায়নি</string>
+    <string name="runner_quick_menu">দ্রুত কন্ট্রোল</string>
+    <string name="runner_ssl_secure">নিরাপদ HTTPS সংযোগ</string>
+    <string name="runner_ssl_insecure">সাধারণ HTTP সংযোগ</string>
+
+    <!-- Web Error State -->
+    <string name="error_page_title">ওয়েবসাইট লোড করা যায়নি</string>
+    <string name="error_page_subtitle">আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন অথবা ওয়েবসাইটের ঠিকানা সঠিক আছে কি না দেখুন।</string>
+    <string name="error_page_retry">আবার চেষ্টা করুন</string>
+    <string name="error_page_change_url">ওয়েবসাইট পরিবর্তন করুন</string>
+
+    <!-- Settings -->
+    <string name="settings_title">অ্যাপ সেটিংস</string>
+    <string name="settings_language_title">অ্যাপের ভাষা</string>
+    <string name="settings_language_bn">বাংলা</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_auto_launch_title">চালু হলে সরাসরি প্রধান সাইট খুলুন</string>
+    <string name="settings_auto_launch_desc">অ্যাপ খোলার সাথে সাথে নির্ধারিত ওয়েবসাইট চালু হবে</string>
+    <string name="settings_fullscreen_title">ফুলস্ক্রিন অ্যাপ মোড</string>
+    <string name="settings_fullscreen_desc">উপরের বার লুকিয়ে ফ্লোটিং বাটনসহ আসল অ্যাপের মতো চালান</string>
+    <string name="settings_desktop_title">ডেস্কটপ সাইট মোড</string>
+    <string name="settings_desktop_desc">মোবাইল ভিউয়ের পরিবর্তে কম্পিউটারের মতো ভিউ দেখান</string>
+    <string name="settings_js_title">জাভাস্ক্রিপ্ট সক্রিয় রাখুন</string>
+    <string name="settings_js_desc">আধুনিক ও ইন্টারঅ্যাক্টিভ ওয়েবসাইটের জন্য প্রয়োজন</string>
+    <string name="settings_ptr_title">টেনে রিফ্রেশ করুন</string>
+    <string name="settings_ptr_desc">পৃষ্ঠার উপর থেকে নিচে টেনে পেজ রিলোড করুন</string>
+    <string name="settings_clear_cache_title">ক্যাশ ও কুকিজ পরিষ্কার করুন</string>
+    <string name="settings_clear_cache_desc">সংরক্ষিত ওয়েবসাইট ডেটা ও লগইন সেশন রিসেট করুন</string>
+    <string name="settings_clear_cache_done">ক্যাশ এবং কুকিজ পরিষ্কার হয়েছে</string>
+    <string name="settings_close">সম্পন্ন</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_hero_banner">আধুনিক ওয়েব পোর্টাল ইলাস্ট্রেশন</string>
+    <string name="cd_site_icon">ওয়েবসাইট আইকন</string>
+
+    <!-- Product Studio (Blogger Post Creator) -->
+    <string name="product_add_action">প্রোডাক্ট যোগ করুন</string>
+    <string name="product_studio_title">নতুন প্রোডাক্ট যোগ করুন</string>
+    <string name="product_connect_title">ব্লগার অ্যাকাউন্ট যুক্ত করুন</string>
+    <string name="product_connect_subtitle">অ্যাপের ভেতর থেকেই প্রোডাক্ট পোস্ট করতে আপনার ewrfashionbd.blogspot.com-এর Google অ্যাকাউন্ট দিয়ে সাইন-ইন করুন।</string>
+    <string name="product_connect_button">Google ও Blogger যুক্ত করুন</string>
+    <string name="product_connected_badge">সংযুক্ত</string>
+    <string name="product_disconnect_button">পরিবর্তন</string>
+    <string name="product_blog_label">নির্বাচিত ব্লগ</string>
+    <string name="product_no_blog_found">এই Google অ্যাকাউন্টে কোনো ব্লগার সাইট পাওয়া যায়নি।</string>
+    <string name="product_pick_photo">গ্যালারি থেকে ছবি বাছুন</string>
+    <string name="product_change_photo">ছবি পরিবর্তন করুন</string>
+    <string name="product_photo_url_label">অথবা ছবির লিংক দিন (ঐচ্ছিক)</string>
+    <string name="product_title_label">প্রোডাক্টের নাম</string>
+    <string name="product_title_placeholder">যেমন: Stylish Cotton Varsity Jacket</string>
+    <string name="product_price_label">বিক্রয় মূল্য (৳)</string>
+    <string name="product_old_price_label">পূর্বের মূল্য (৳)</string>
+    <string name="product_sku_label">SKU / কোড (ঐচ্ছিক)</string>
+    <string name="product_category_label">ক্যাটাগরি / লেবেল (একাধিক বাছুন)</string>
+    <string name="product_home_categories_label">হোম পেজ ক্যাটাগরি</string>
+    <string name="product_slide_categories_label">স্লাইড ক্যাটাগরি</string>
+    <string name="product_other_categories_label">অন্যান্য স্টোর লেবেল</string>
+    <string name="product_custom_label_hint">নতুন ক্যাটাগরি যোগ করুন (কমা দিয়ে)</string>
+    <string name="product_add_tag_button">যোগ</string>
+    <string name="product_selected_labels_preview">নির্বাচিত লেবেল: %1$s</string>
+    <string name="product_refresh_categories">সাইট থেকে ক্যাটাগরি আপডেট করুন</string>
+    <string name="product_desc_label">প্রোডাক্টের বিবরণ</string>
+    <string name="product_desc_placeholder">কাপড়ের ধরন, সাইজ (M, L, XL), রঙ এবং ডেলিভারি তথ্য লিখুন...</string>
+    <string name="product_draft_toggle">পাবলিশ না করে ড্রাফট হিসেবে সেভ করুন</string>
+    <string name="product_publish_button">প্রোডাক্ট পোস্ট করুন</string>
+    <string name="product_save_draft_button">ড্রাফট সেভ করুন</string>
+    <string name="product_uploading_photo">ছবি Drive-এ আপলোড হচ্ছে...</string>
+    <string name="product_publishing_post">ব্লগারে প্রোডাক্ট পোস্ট হচ্ছে...</string>
+    <string name="product_publish_success">প্রোডাক্ট সফলভাবে আপনার স্টোরে পোস্ট হয়েছে!</string>
+    <string name="product_draft_success">প্রোডাক্ট ড্রাফট হিসেবে সেভ হয়েছে!</string>
+    <string name="product_error_title_required">অনুগ্রহ করে প্রোডাক্টের নাম লিখুন</string>
+    <string name="product_error_connect_first">প্রথমে আপনার ব্লগার Google অ্যাকাউন্ট সংযুক্ত করুন</string>
+    <string name="product_open_blogger_web">সরাসরি Blogger এডিটর খুলুন</string>
+</resources>

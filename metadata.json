@@ -1,0 +1,6 @@
+{
+  "name": "EWR",
+  "description": "Run and manage your websites as a fast, native-feeling Android app with fullscreen mode, bookmarks, file uploads, and desktop view.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
