@@ -39,10 +39,13 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -98,6 +101,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -163,7 +167,9 @@ fun WebRunnerScreen(
   onToggleFullscreenMode: (Boolean) -> Unit,
 ) {
   val context = LocalContext.current
+  val density = LocalDensity.current
   val resources = LocalAppResources.current
+  val isImeVisible = WindowInsets.ime.getBottom(density) > 0
 
   var webViewRef by remember { mutableStateOf<PullAwareWebView?>(null) }
   var currentUrl by remember(targetUrl) { mutableStateOf(targetUrl) }
@@ -363,8 +369,12 @@ fun WebRunnerScreen(
           Modifier
             .weight(1f)
             .fillMaxWidth()
-            .then(
-              if (preferences.fullscreenMode) Modifier else Modifier.navigationBarsPadding()
+            .windowInsetsPadding(
+              if (preferences.fullscreenMode) {
+                WindowInsets.ime
+              } else {
+                WindowInsets.navigationBars.union(WindowInsets.ime)
+              }
             )
       ) {
         AndroidView(
@@ -654,7 +664,7 @@ fun WebRunnerScreen(
         }
 
         // Fullscreen App Mode floating pill
-        if (preferences.fullscreenMode && errorMessage == null) {
+        if (preferences.fullscreenMode && errorMessage == null && !isImeVisible) {
           SmallFloatingActionButton(
             onClick = { showQuickSheet = true },
             shape = CircleShape,
